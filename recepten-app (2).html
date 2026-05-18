@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mijn Recepten</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf9f7;
+    --bg2: #f2f0ec;
+    --bg3: #e8e5df;
+    --text: #1a1916;
+    --text2: #5c5a54;
+    --text3: #9a9790;
+    --border: rgba(26,25,22,0.12);
+    --border2: rgba(26,25,22,0.22);
+    --white: #ffffff;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --accent: #2d5a27;
+    --accent-bg: #eaf3e8;
+    --accent-text: #2d5a27;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1916;
+      --bg2: #222119;
+      --bg3: #2c2b24;
+      --text: #f0ede6;
+      --text2: #a8a59e;
+      --text3: #6a6860;
+      --border: rgba(240,237,230,0.1);
+      --border2: rgba(240,237,230,0.2);
+      --white: #222119;
+      --accent-bg: #1e2e1c;
+      --accent-text: #7bbf72;
+    }
+  }
+
+  body {
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    padding: 14px 20px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+  }
+
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .app {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg2);
+    transition: width 0.22s ease, min-width 0.22s ease;
+    overflow: hidden;
+  }
+
+  .sidebar.collapsed {
+    width: 48px;
+    min-width: 48px;
+  }
+
+  .sidebar.collapsed .sidebar-inner { display: none; }
+
+  .sidebar-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 12px 14px;
+    border-bottom: 0.5px solid var(--border);
+    gap: 8px;
+    min-height: 48px;
+  }
+
+  .sidebar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.15s;
+  }
+
+  .sidebar.collapsed .sidebar-title { opacity: 0; width: 0; }
+
+  .toggle-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+    flex-shrink: 0;
+    transition: background 0.1s, transform 0.22s ease;
+  }
+
+  .toggle-btn:hover { background: var(--bg3); }
+  .sidebar.collapsed .toggle-btn { transform: rotate(180deg); }
+
+  .sidebar-top {
+    padding: 14px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 10px 8px 34px;
+    font-size: 13px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .filter-chip:hover, .filter-chip.active {
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border-color: transparent;
+  }
+
+  .recipe-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .recipe-item {
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-bottom: 3px;
+    transition: background 0.1s;
+    border: 0.5px solid transparent;
+  }
+
+  .recipe-item:hover { background: var(--bg3); }
+
+  .recipe-item.active {
+    background: var(--white);
+    border-color: var(--border2);
+  }
+
+  .recipe-item-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .recipe-item-meta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .add-btn {
+    margin: 8px;
+    padding: 10px;
+    font-size: 13px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--white);
+    border: 0.5px solid var(--border2);
+    color: var(--text);
+    font-weight: 500;
+    transition: background 0.1s;
+  }
+
+  .add-btn:hover { background: var(--bg3); }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--white);
+  }
+
+  .toolbar {
+    padding: 12px 20px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar h2 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .save-indicator {
+    font-size: 11px;
+    color: var(--accent-text);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .save-indicator.show { opacity: 1; }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+    transition: all 0.1s;
+  }
+
+  .icon-btn:hover { background: var(--bg2); }
+  .icon-btn.danger:hover { background: #fdecea; color: #c0392b; border-color: #f5c6c2; }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  /* View mode */
+  .cat-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    text-transform: capitalize;
+  }
+
+  .cat-ontbijt { background: #dbeafe; color: #1d4ed8; }
+  .cat-lunch   { background: #dcfce7; color: #15803d; }
+  .cat-diner   { background: #ede9fe; color: #6d28d9; }
+  .cat-dessert { background: #fef3c7; color: #b45309; }
+  .cat-snack   { background: #fee2e2; color: #b91c1c; }
+
+  .meta-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .meta-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--bg2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .section-val {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+
+  .ingredients-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .ingredient-tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .steps-list { margin-bottom: 20px; }
+
+  .step-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .step-num {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-text);
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* Edit form */
+  .edit-form label {
+    display: block;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 4px;
+    margin-top: 14px;
+  }
+
+  .edit-form input,
+  .edit-form textarea,
+  .edit-form select {
+    width: 100%;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+
+  .edit-form input:focus,
+  .edit-form textarea:focus,
+  .edit-form select:focus { border-color: var(--accent); }
+
+  .edit-form textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+  .form-row { display: flex; gap: 10px; }
+  .form-row > div { flex: 1; }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 18px; }
+
+  .btn-primary {
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-ghost {
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .btn-ghost:hover { background: var(--bg2); }
+
+  /* Empty state */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 10px;
+    color: var(--text3);
+  }
+
+  .empty-state svg { opacity: 0.4; }
+  .empty-state p { font-size: 13px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+  /* Export/import */
+  .share-btn {
+    padding: 7px 12px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.1s;
+    white-space: nowrap;
+  }
+  .share-btn:hover { background: var(--bg2); }
+
+  .import-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .import-dialog {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    border: 0.5px solid var(--border2);
+  }
+
+  .import-dialog h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .import-dialog p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .import-drop {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 16px;
+  }
+
+  .import-drop:hover, .import-drop.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .import-drop svg { color: var(--text3); margin-bottom: 8px; }
+  .import-drop p { font-size: 13px; color: var(--text2); margin: 0; }
+  .import-drop span { font-size: 11px; color: var(--text3); }
+
+  .import-options { display: flex; gap: 8px; }
+  .import-options label {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.1s;
+    margin: 0;
+  }
+  .import-options label:hover { background: var(--bg2); }
+  .import-options input[type=radio] { accent-color: var(--accent); }
+
+  .import-dialog-btns { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .sidebar { width: 220px; min-width: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  <h1>Mijn Recepten</h1>
+  <span id="count-label"></span>
+  <button class="share-btn" onclick="exportRecipes()" title="Exporteer recepten als bestand">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Exporteren
+  </button>
+  <button class="share-btn" onclick="openImport()" title="Importeer recepten van bestand">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Importeren
+  </button>
+</header>
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="handleFileImport(event)">
+
+<!-- Import dialog -->
+<div class="import-overlay" id="import-overlay" style="display:none" onclick="closeImportIfOutside(event)">
+  <div class="import-dialog">
+    <h3>Recepten importeren</h3>
+    <p>Kies een eerder geëxporteerd receptenbestand (.json). Je kunt kiezen of je de geïmporteerde recepten wilt samenvoegen met je huidige recepten, of alles wilt vervangen.</p>
+    <div class="import-drop" id="import-drop" onclick="document.getElementById('file-input').click()"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="handleDrop(event)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <p>Klik om een bestand te kiezen</p>
+      <span>of sleep het hier naartoe</span>
+    </div>
+    <div class="import-options">
+      <label><input type="radio" name="import-mode" value="merge" checked> Samenvoegen</label>
+      <label><input type="radio" name="import-mode" value="replace"> Alles vervangen</label>
+    </div>
+    <div class="import-dialog-btns">
+      <button class="btn-ghost" onclick="closeImport()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header-row">
+      <span class="sidebar-title">Mijn recepten</span>
+      <button class="toggle-btn" onclick="toggleSidebar()" title="Zijbalk in-/uitklappen">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="sidebar-inner">
+      <div class="sidebar-top">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="search" placeholder="Zoeken op naam of categorie…" oninput="filterRecipes()">
+        </div>
+        <div class="filter-row" id="filter-row">
+          <button class="filter-chip active" data-cat="" onclick="setFilter(this,'')">Alles</button>
+          <button class="filter-chip" data-cat="ontbijt" onclick="setFilter(this,'ontbijt')">Ontbijt</button>
+          <button class="filter-chip" data-cat="lunch" onclick="setFilter(this,'lunch')">Lunch</button>
+          <button class="filter-chip" data-cat="diner" onclick="setFilter(this,'diner')">Diner</button>
+          <button class="filter-chip" data-cat="dessert" onclick="setFilter(this,'dessert')">Dessert</button>
+          <button class="filter-chip" data-cat="snack" onclick="setFilter(this,'snack')">Snack</button>
+        </div>
+      </div>
+      <div class="recipe-list" id="recipe-list"></div>
+      <button class="add-btn" onclick="newRecipe()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Nieuw recept
+      </button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="toolbar">
+      <h2 id="toolbar-title">Kies een recept</h2>
+      <span class="save-indicator" id="save-indicator">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Opgeslagen
+      </span>
+      <button class="icon-btn" id="btn-edit" onclick="startEdit()" title="Bewerken" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="icon-btn danger" id="btn-delete" onclick="deleteRecipe()" title="Verwijderen" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    <div class="content" id="main-content">
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 11h.01M11 15h.01M16 16h.01M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>
+        <p>Selecteer een recept of voeg een nieuw toe</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mijn-recepten-v1';
+const CATS = ['ontbijt','lunch','diner','dessert','snack'];
+const DEFAULT = [
+  {id:1,name:'Spaghetti carbonara',category:'diner',time:'25 min',persons:'4',description:'Een klassieke Italiaanse pasta met ei, kaas en spek.',ingredients:'200g spaghetti, 100g pancetta, 2 eieren, 50g Parmezaan, peper, zout',steps:'Kook de pasta al dente.\nBak de pancetta krokant in een pan.\nKluts eieren met Parmezaan en peper.\nMeng pasta, pancetta en het eimengsel buiten het vuur.'},
+  {id:2,name:'Avocado toast',category:'ontbijt',time:'10 min',persons:'2',description:'Simpel en voedzaam ontbijt met verse avocado.',ingredients:'2 sneden brood, 1 avocado, citroensap, zout, peper, chilivlokken',steps:'Rooster het brood.\nPrak de avocado met citroensap, zout en peper.\nSmeer op het brood en bestrooi met chilivlokken.'},
+  {id:3,name:'Chocolademousse',category:'dessert',time:'20 min',persons:'6',description:'Luchtige chocolademousse voor 6 personen.',ingredients:'200g pure chocolade, 4 eieren, 30g suiker, snuf zout',steps:'Smelt chocolade au bain-marie.\nScheid eieren. Klop eiwitten stijf met suiker.\nRoer eidooiers door chocolade.\nVouw eiwitten door het chocolademengsel.\nKoel minstens 2 uur.'}
+];
+
+let recipes = [], nextId = 4, activeId = null, filterCat = '', saveTimer = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      recipes = d.recipes || DEFAULT;
+      nextId = d.nextId || recipes.reduce((m,r) => Math.max(m,r.id), 0) + 1;
+    } else {
+      recipes = JSON.parse(JSON.stringify(DEFAULT));
+      nextId = 4;
+    }
+  } catch(e) {
+    recipes = JSON.parse(JSON.stringify(DEFAULT));
+    nextId = 4;
+  }
+  renderList();
+  updateCount();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ recipes, nextId }));
+  const el = document.getElementById('save-indicator');
+  el.classList.add('show');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  updateCount();
+}
+
+function updateCount() {
+  document.getElementById('count-label').textContent = recipes.length + ' recept' + (recipes.length !== 1 ? 'en' : '');
+}
+
+function setFilter(btn, cat) {
+  filterCat = cat;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  return recipes.filter(r =>
+    (!filterCat || r.category === filterCat) &&
+    (!q || r.name.toLowerCase().includes(q) || r.category.includes(q))
+  );
+}
+
+function renderList() {
+  const filtered = getFiltered();
+  const el = document.getElementById('recipe-list');
+  if (!filtered.length) {
+    el.innerHTML = '<p style="font-size:12px;color:var(--text3);padding:10px 12px">Geen recepten gevonden</p>';
+    return;
+  }
+  el.innerHTML = filtered.map(r => `
+    <div class="recipe-item${r.id === activeId ? ' active' : ''}" onclick="selectRecipe(${r.id})">
+      <div class="recipe-item-name">${esc(r.name)}</div>
+      <div class="recipe-item-meta"><span>${r.category}</span><span>·</span><span>${r.time}</span><span>·</span><span>${r.persons} pers.</span></div>
+    </div>`).join('');
+}
+
+function filterRecipes() { renderList(); }
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showEmpty() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 11h.01M11 15h.01M16 16h.01M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>
+      <p>Selecteer een recept of voeg een nieuw toe</p>
+    </div>`;
+  document.getElementById('toolbar-title').textContent = 'Kies een recept';
+  document.getElementById('btn-edit').style.display = 'none';
+  document.getElementById('btn-delete').style.display = 'none';
+}
+
+function selectRecipe(id) {
+  activeId = id;
+  renderList();
+  const r = recipes.find(x => x.id === id);
+  document.getElementById('toolbar-title').textContent = esc(r.name);
+  document.getElementById('btn-edit').style.display = '';
+  document.getElementById('btn-delete').style.display = '';
+  const steps = r.steps.split('\n').filter(s => s.trim());
+  const ings = r.ingredients.split(',').map(i => i.trim()).filter(Boolean);
+  document.getElementById('main-content').innerHTML = `
+    <div>
+      <span class="cat-badge cat-${r.category}">${r.category}</span>
+      <div class="meta-row">
+        <span class="meta-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ${esc(r.time)}
+        </span>
+        <span class="meta-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ${esc(r.persons)} personen
+        </span>
+      </div>
+      ${r.description ? `<div class="section-label">Beschrijving</div><div class="section-val">${esc(r.description)}</div>` : ''}
+      <div class="section-label">Ingrediënten</div>
+      <div class="ingredients-grid">${ings.map(i => `<span class="ingredient-tag">${esc(i)}</span>`).join('')}</div>
+      <div class="section-label">Bereidingswijze</div>
+      <div class="steps-list">${steps.map((s,i) => `<div class="step-item"><span class="step-num">${i+1}</span><span>${esc(s)}</span></div>`).join('')}</div>
+    </div>`;
+}
+
+function startEdit() {
+  if (!activeId) return;
+  renderEditForm(recipes.find(x => x.id === activeId));
+}
+
+function renderEditForm(r) {
+  document.getElementById('toolbar-title').textContent = r.id ? 'Recept bewerken' : 'Nieuw recept';
+  document.getElementById('btn-edit').style.display = 'none';
+  document.getElementById('btn-delete').style.display = 'none';
+  document.getElementById('main-content').innerHTML = `
+    <div class="edit-form">
+      <label>Naam</label>
+      <input id="f-name" type="text" value="${esc(r.name||'')}">
+      <div class="form-row">
+        <div>
+          <label>Categorie</label>
+          <select id="f-cat">${CATS.map(c=>`<option value="${c}"${r.category===c?' selected':''}>${c.charAt(0).toUpperCase()+c.slice(1)}</option>`).join('')}</select>
+        </div>
+        <div><label>Bereidingstijd</label><input id="f-time" type="text" value="${esc(r.time||'')}" placeholder="bijv. 30 min"></div>
+        <div><label>Personen</label><input id="f-persons" type="text" value="${esc(r.persons||'')}" placeholder="bijv. 4"></div>
+      </div>
+      <label>Beschrijving</label>
+      <textarea id="f-desc" placeholder="Korte omschrijving van het recept…">${esc(r.description||'')}</textarea>
+      <label>Ingrediënten <span style="font-size:11px;color:var(--text3)">(kommagescheiden)</span></label>
+      <textarea id="f-ing" placeholder="200g bloem, 3 eieren, 100ml melk…">${esc(r.ingredients||'')}</textarea>
+      <label>Bereidingswijze <span style="font-size:11px;color:var(--text3)">(één stap per regel)</span></label>
+      <textarea id="f-steps" style="min-height:110px" placeholder="Stap 1…&#10;Stap 2…&#10;Stap 3…">${esc(r.steps||'')}</textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveRecipe(${r.id||0})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Opslaan
+        </button>
+        <button class="btn-ghost" onclick="cancelEdit()">Annuleren</button>
+      </div>
+    </div>`;
+  document.getElementById('f-name').focus();
+}
+
+function saveRecipe(id) {
+  const data = {
+    id: id || nextId++,
+    name: document.getElementById('f-name').value.trim() || 'Naamloos recept',
+    category: document.getElementById('f-cat').value,
+    time: document.getElementById('f-time').value.trim() || '?',
+    persons: document.getElementById('f-persons').value.trim() || '?',
+    description: document.getElementById('f-desc').value.trim(),
+    ingredients: document.getElementById('f-ing').value.trim(),
+    steps: document.getElementById('f-steps').value.trim()
+  };
+  if (id) {
+    const i = recipes.findIndex(r => r.id === id);
+    recipes[i] = data;
+  } else {
+    recipes.push(data);
+  }
+  activeId = data.id;
+  save();
+  renderList();
+  selectRecipe(data.id);
+}
+
+function cancelEdit() {
+  if (activeId) selectRecipe(activeId);
+  else showEmpty();
+}
+
+function newRecipe() {
+  activeId = null;
+  renderList();
+  renderEditForm({ id:0, name:'', category:'diner', time:'', persons:'', description:'', ingredients:'', steps:'' });
+}
+
+function deleteRecipe() {
+  if (!activeId) return;
+  const r = recipes.find(x => x.id === activeId);
+  if (!confirm(`"${r.name}" verwijderen?`)) return;
+  recipes = recipes.filter(r => r.id !== activeId);
+  activeId = null;
+  save();
+  renderList();
+  showEmpty();
+}
+
+function exportRecipes() {
+  const data = JSON.stringify({ recipes, nextId }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `recepten-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function openImport() {
+  document.getElementById('import-overlay').style.display = 'flex';
+}
+
+function closeImport() {
+  document.getElementById('import-overlay').style.display = 'none';
+  document.getElementById('file-input').value = '';
+}
+
+function closeImportIfOutside(e) {
+  if (e.target === document.getElementById('import-overlay')) closeImport();
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('import-drop').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processImportFile(file);
+}
+
+function handleFileImport(e) {
+  const file = e.target.files[0];
+  if (file) processImportFile(file);
+}
+
+function processImportFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.recipes || !Array.isArray(data.recipes)) throw new Error();
+      const mode = document.querySelector('input[name="import-mode"]:checked').value;
+      if (mode === 'replace') {
+        if (!confirm(`Weet je zeker dat je alle ${recipes.length} huidige recepten wilt vervangen door ${data.recipes.length} geïmporteerde recepten?`)) return;
+        recipes = data.recipes;
+        nextId = data.nextId || recipes.reduce((m,r) => Math.max(m,r.id), 0) + 1;
+      } else {
+        // Merge: add recipes that don't exist yet (by name)
+        const existing = new Set(recipes.map(r => r.name.toLowerCase()));
+        const nieuweRecepten = data.recipes.filter(r => !existing.has(r.name.toLowerCase()));
+        // Re-assign IDs to avoid conflicts
+        nieuweRecepten.forEach(r => { r.id = nextId++; });
+        recipes = [...recipes, ...nieuweRecepten];
+        const skipped = data.recipes.length - nieuweRecepten.length;
+        if (nieuweRecepten.length === 0) {
+          alert('Alle recepten uit het bestand bestaan al. Niets toegevoegd.');
+          closeImport();
+          return;
+        }
+        if (skipped > 0) alert(`${nieuweRecepten.length} recept(en) toegevoegd. ${skipped} recept(en) overgeslagen omdat ze al bestonden.`);
+      }
+      save();
+      renderList();
+      activeId = null;
+      showEmpty();
+      closeImport();
+      alert(`✓ ${mode === 'replace' ? recipes.length + ' recepten geladen!' : 'Recepten samengevoegd!'}`);
+    } catch(err) {
+      alert('Ongeldig bestand. Kies een eerder geëxporteerd receptenbestand.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+load();
+</script>
+</body>
+</html>
