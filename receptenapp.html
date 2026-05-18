@@ -50,37 +50,76 @@
     overflow: hidden;
   }
 
+  /* ── Header ──────────────────────────────────────────────────────── */
   header {
-    padding: 14px 20px;
+    padding: 10px 16px;
     border-bottom: 0.5px solid var(--border);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     background: var(--white);
+    flex-shrink: 0;        /* never shrink */
+    min-width: 0;          /* allow children to shrink */
   }
 
   header h1 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--text);
     flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
 
-  header span {
+  #count-label {
     font-size: 12px;
     color: var(--text3);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .share-btn {
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.1s;
+    white-space: nowrap;
+  }
+  .share-btn:hover { background: var(--bg2); }
+
+  /* Hide label on narrow viewports */
+  @media (max-width: 540px) {
+    .share-btn .btn-label { display: none; }
+    .share-btn { padding: 6px 8px; }
+  }
+
+  /* ── App shell ───────────────────────────────────────────────────── */
   .app {
     display: flex;
     flex: 1;
     overflow: hidden;
+    min-height: 0;
   }
 
-  /* Sidebar */
+  /* ── Sidebar ─────────────────────────────────────────────────────── */
   .sidebar {
-    width: 280px;
-    min-width: 280px;
+    width: 268px;
+    min-width: 268px;
     border-right: 0.5px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -104,6 +143,7 @@
     border-bottom: 0.5px solid var(--border);
     gap: 8px;
     min-height: 48px;
+    flex-shrink: 0;
   }
 
   .sidebar-title {
@@ -135,12 +175,22 @@
   .toggle-btn:hover { background: var(--bg3); }
   .sidebar.collapsed .toggle-btn { transform: rotate(180deg); }
 
+  /* sidebar-inner fills remaining height and splits into scroll + fixed footer */
+  .sidebar-inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .sidebar-top {
     padding: 14px;
     border-bottom: 0.5px solid var(--border);
     display: flex;
     flex-direction: column;
     gap: 10px;
+    flex-shrink: 0;
   }
 
   .search-wrap {
@@ -193,10 +243,12 @@
     border-color: transparent;
   }
 
+  /* KEY FIX: scrollable list takes all available flex space */
   .recipe-list {
     flex: 1;
     overflow-y: auto;
     padding: 8px;
+    min-height: 0;
   }
 
   .recipe-item {
@@ -229,6 +281,7 @@
     gap: 8px;
   }
 
+  /* KEY FIX: add-btn is outside the scrolling area, always visible */
   .add-btn {
     margin: 8px;
     padding: 10px;
@@ -244,17 +297,19 @@
     color: var(--text);
     font-weight: 500;
     transition: background 0.1s;
+    flex-shrink: 0;
   }
 
   .add-btn:hover { background: var(--bg3); }
 
-  /* Main content */
+  /* ── Main content ────────────────────────────────────────────────── */
   .main {
     flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     background: var(--white);
+    min-width: 0;
   }
 
   .toolbar {
@@ -263,6 +318,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .toolbar h2 {
@@ -270,6 +326,10 @@
     font-weight: 500;
     color: var(--text);
     flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
 
   .save-indicator {
@@ -280,6 +340,8 @@
     gap: 4px;
     opacity: 0;
     transition: opacity 0.3s;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .save-indicator.show { opacity: 1; }
@@ -296,6 +358,7 @@
     justify-content: center;
     color: var(--text2);
     transition: all 0.1s;
+    flex-shrink: 0;
   }
 
   .icon-btn:hover { background: var(--bg2); }
@@ -305,9 +368,10 @@
     flex: 1;
     overflow-y: auto;
     padding: 24px;
+    min-height: 0;
   }
 
-  /* View mode */
+  /* ── View mode ───────────────────────────────────────────────────── */
   .cat-badge {
     display: inline-block;
     padding: 3px 10px;
@@ -401,7 +465,7 @@
     flex-shrink: 0;
   }
 
-  /* Edit form */
+  /* ── Edit form ───────────────────────────────────────────────────── */
   .edit-form label {
     display: block;
     font-size: 12px;
@@ -466,7 +530,7 @@
 
   .btn-ghost:hover { background: var(--bg2); }
 
-  /* Empty state */
+  /* ── Empty state ─────────────────────────────────────────────────── */
   .empty-state {
     display: flex;
     flex-direction: column;
@@ -480,28 +544,12 @@
   .empty-state svg { opacity: 0.4; }
   .empty-state p { font-size: 13px; }
 
-  /* Scrollbar */
+  /* ── Scrollbar ───────────────────────────────────────────────────── */
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
 
-  /* Export/import */
-  .share-btn {
-    padding: 7px 12px;
-    border-radius: var(--radius);
-    border: 0.5px solid var(--border2);
-    background: transparent;
-    color: var(--text2);
-    font-size: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    transition: background 0.1s;
-    white-space: nowrap;
-  }
-  .share-btn:hover { background: var(--bg2); }
-
+  /* ── Import overlay ──────────────────────────────────────────────── */
   .import-overlay {
     position: fixed;
     inset: 0;
@@ -575,26 +623,28 @@
 
   .import-dialog-btns { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
 
-  /* Responsive */
+  /* ── Responsive ──────────────────────────────────────────────────── */
   @media (max-width: 640px) {
-    .sidebar { width: 220px; min-width: 220px; }
+    .sidebar { width: 210px; min-width: 210px; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
   <h1>Mijn Recepten</h1>
   <span id="count-label"></span>
-  <button class="share-btn" onclick="exportRecipes()" title="Exporteer recepten als bestand">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-    Exporteren
-  </button>
-  <button class="share-btn" onclick="openImport()" title="Importeer recepten van bestand">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Importeren
-  </button>
+  <div class="header-actions">
+    <button class="share-btn" onclick="exportRecipes()" title="Exporteer recepten als bestand">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span class="btn-label">Exporteren</span>
+    </button>
+    <button class="share-btn" onclick="openImport()" title="Importeer recepten van bestand">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="btn-label">Importeren</span>
+    </button>
+  </div>
 </header>
 <input type="file" id="file-input" accept=".json" style="display:none" onchange="handleFileImport(event)">
 
@@ -644,7 +694,9 @@
           <button class="filter-chip" data-cat="snack" onclick="setFilter(this,'snack')">Snack</button>
         </div>
       </div>
+      <!-- scrollable list -->
       <div class="recipe-list" id="recipe-list"></div>
+      <!-- fixed footer button, outside scroll area -->
       <button class="add-btn" onclick="newRecipe()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
         Nieuw recept
@@ -926,10 +978,8 @@ function processImportFile(file) {
         recipes = data.recipes;
         nextId = data.nextId || recipes.reduce((m,r) => Math.max(m,r.id), 0) + 1;
       } else {
-        // Merge: add recipes that don't exist yet (by name)
         const existing = new Set(recipes.map(r => r.name.toLowerCase()));
         const nieuweRecepten = data.recipes.filter(r => !existing.has(r.name.toLowerCase()));
-        // Re-assign IDs to avoid conflicts
         nieuweRecepten.forEach(r => { r.id = nextId++; });
         recipes = [...recipes, ...nieuweRecepten];
         const skipped = data.recipes.length - nieuweRecepten.length;
