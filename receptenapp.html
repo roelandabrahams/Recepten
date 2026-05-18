@@ -783,7 +783,7 @@ function getFiltered() {
   return recipes.filter(r =>
     (!filterCat || r.category === filterCat) &&
     (!q || r.name.toLowerCase().includes(q) || r.category.includes(q))
-  );
+  ).sort((a, b) => a.name.localeCompare(b, 'nl'));
 }
 
 function renderList() {
