@@ -126,6 +126,7 @@
     background: var(--bg2);
     transition: width 0.22s ease, min-width 0.22s ease;
     overflow: hidden;
+    min-height: 0;
   }
 
   .sidebar.collapsed {
@@ -694,13 +695,13 @@
           <button class="filter-chip" data-cat="snack" onclick="setFilter(this,'snack')">Snack</button>
         </div>
       </div>
+      <!-- scrollable list -->
+      <div class="recipe-list" id="recipe-list"></div>
      <!-- fixed footer button, outside scroll area -->
       <button class="add-btn" onclick="newRecipe()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
         Nieuw recept
       </button>
-      <!-- scrollable list -->
-      <div class="recipe-list" id="recipe-list"></div>
     </div>
   </div>
 
